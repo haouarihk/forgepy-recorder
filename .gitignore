@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+recorder/models/
+recorder/recordings/
+sfx/*
+!sfx/README.md
+build/
+*.mp4
+*.wav
+recorder/tests/*.png
+recorder/tests/out/

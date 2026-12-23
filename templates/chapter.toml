@@ -1,0 +1,19 @@
+events = [
+  { design = 1.0, len = 0.6, at = 'take 1 "first words"' },
+]
+
+[chapter]
+id = "{{ID}}"
+title = "{{TITLE}}"
+script = "script.txt"
+scenes = "scenes.py"
+
+# Everything else has working defaults (see vf/config.py). Common tweaks:
+# [audio]
+# video_lufs = -16.0          # final video loudness
+# [narration]
+# first_start = 0.6
+# gaps = { "3" = 0.6 }        # longer pause after take 3
+# starts = { "2" = "abs 4.5" }
+
+# Pin moments of scenes.py (design time) to words in the narration. `forge takes <dir>` lists take numbers.

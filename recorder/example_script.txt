@@ -1,0 +1,9 @@
+# Hello, forge
+
+[intro]
+This is a short demo of the recorder.
+Read each line out loud, one after another.
+The words light up as you say them.
+
+[outro]
+When you finish, forge turns it into a video.

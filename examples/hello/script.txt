@@ -1,0 +1,11 @@
+# Hello, forge
+
+[intro]
+This video was made from a plain text script.
+
+[how]
+You read each line into the recorder.
+Forge cleans your voice and times the pictures to it.
+
+[outro]
+No video editor needed.

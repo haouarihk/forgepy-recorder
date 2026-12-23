@@ -1,0 +1,16 @@
+# `events` pins moments of scenes.py (design time) to words in the narration. Keep it above any [section].
+events = [
+  { design = 0.6, len = 0.5, at = 'take 1' },
+  { design = 4.0, len = 0.5, at = 'take 2' },
+  { design = 7.0, len = 0.5, at = 'take 3' },
+  { design = 11.0, len = 0.5, at = 'take 4' },
+]
+
+[chapter]
+id = "hello"
+title = "Hello, forge"
+script = "script.txt"
+scenes = "scenes.py"
+
+[narration]
+gaps = { "1" = 0.6, "3" = 0.6 }

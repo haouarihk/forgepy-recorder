@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# forge launcher. Uses ./.venv (created by install.sh) unless FORGE_PYTHON is set.
+here="$(dirname "$(readlink -f "$0")")"
+py="${FORGE_PYTHON:-$here/.venv/bin/python}"
+[ -x "$py" ] || { echo "forge: no Python environment. Run $here/install.sh first." >&2; exit 1; }
+PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec "$py" -W ignore -m vf.cli "$@"

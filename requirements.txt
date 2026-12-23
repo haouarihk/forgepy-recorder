@@ -1,0 +1,7 @@
+PyQt6
+numpy
+scipy
+soundfile
+sounddevice
+vosk
+pycairo
