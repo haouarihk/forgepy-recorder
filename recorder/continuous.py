@@ -42,6 +42,7 @@ class StreamFollower:
         self.tr = ScriptTracker(lines[start_line])
         self.first_start = None
         self.last_end = None
+        self._glue = 0              # words still allowed to belong to a split last word
         self.stray = []             # (start, end) of unmatched words heard since the last matched one
         self.resume = None          # line to continue with after a retake of an earlier line
         self.done = False
@@ -65,6 +66,7 @@ class StreamFollower:
     def _go(self, nx, tracker=None):
         self.cur = nx
         self.tr = tracker or ScriptTracker(self.lines[nx])
+        self._glue = 0
         self.first_start = None
         self.last_end = None
         self.stray = []
@@ -127,6 +129,15 @@ class StreamFollower:
             self._probe_feed(nx, w)
             return self._resync(nx) if self._probe_ready() else []
         # line fully heard
+        if tr.tail:
+            self._glue = 3                                  # the rest may come back as up to 3 odd words
+        if self._glue and self.last_end is not None:
+            matched = bool(tr.tail) and tr._match_word(w)
+            if matched or s - self.last_end < 0.12:         # no pause: still that word, even if misheard
+                self._glue = 0 if matched else self._glue - 1
+                self.last_end = e
+                return []
+            self._glue = 0
         if w in NUMWORDS and tr._after_digit:             # tail of a spoken number ("eighty oh oh six")
             self.last_end = e
             return []
@@ -268,7 +279,7 @@ class StreamFollower:
         sil = now_t - max(last_voice_t, self.last_end)
         t = self.tr
         if t.pos >= t.n:
-            hold = HOLD_DONE
+            hold = HOLD_ONE_SHORT if t.tail else HOLD_DONE
         elif t.n >= 3 and t.pos >= t.n - 1:
             hold = HOLD_ONE_SHORT
         elif t.pos >= 0.7 * t.n:

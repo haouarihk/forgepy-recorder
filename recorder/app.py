@@ -441,7 +441,6 @@ class Main(QMainWindow):
             self.status.showMessage("Nothing recorded.")
             return
         self.session.commit(i, self.rec_path, frames, peak)
-        self.session.export_combined()
         n = len(self.session.takes[i]["attempts"])
         self.status.showMessage(f"Saved {self.rec_path.name}  ({frames / audio.SAMPLE_RATE:.1f}s, peak {db(peak):.1f} dBFS, "
                                 f"attempt {n}; previous attempts kept)")
@@ -465,8 +464,6 @@ class Main(QMainWindow):
         self.mic.release_stream()
         self.cutter = None
         self._mark_recording(False)
-        if self.session:
-            self.session.export_combined()
         for k in range(len(self.takes)):
             self.refresh_row(k) if k != self.cur else None
         self.update_header()
@@ -477,7 +474,6 @@ class Main(QMainWindow):
     def on_attempt(self, line, k):
         if self.session:
             self.session.select(line, k)
-            self.session.export_combined()
             self.refresh_row(line)
 
     def show_take(self, i):

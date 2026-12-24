@@ -10,6 +10,7 @@ import re
 import shutil
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
@@ -211,6 +212,16 @@ def safe_name(s: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "-", s).strip("-")[:60] or "script"
 
 
+_SAVER = ThreadPoolExecutor(max_workers=1, thread_name_prefix="save")   # the folder may be on a slow share
+_PENDING = {}                                                             # path -> write still in progress
+
+
+def wait_written(path):
+    f = _PENDING.pop(str(path), None)
+    if f:
+        f.result()
+
+
 class Session:
     """A recording session folder + manifest.json."""
 
@@ -253,6 +264,7 @@ class Session:
             if not o:
                 continue
             for a in o["attempts"]:
+                wait_written(old_dir / a["file"])
                 p = s.next_attempt_path(i)
                 shutil.copy2(old_dir / a["file"], p)
                 s.takes[i]["attempts"].append({**a, "file": p.name})
@@ -278,7 +290,8 @@ class Session:
     def add_attempt(self, i: int, samples: np.ndarray):
         """Write already-cut samples as the next attempt of take i (exact slice, no processing)."""
         p = self.next_attempt_path(i)
-        sf.write(str(p), samples, SAMPLE_RATE, subtype=self.subtype, format="WAV")
+        _PENDING[str(p)] = _SAVER.submit(sf.write, str(p), samples.copy(), SAMPLE_RATE,
+                                         subtype=self.subtype, format="WAV")
         peak = float(np.max(np.abs(samples))) if len(samples) else 0.0
         self.commit(i, p, len(samples), peak)
         return p, peak
@@ -291,7 +304,9 @@ class Session:
         t = self.takes[i]
         if t["selected"] is None:
             return None
-        return self.dir / t["attempts"][t["selected"]]["file"]
+        p = self.dir / t["attempts"][t["selected"]]["file"]
+        wait_written(p)
+        return p
 
     def export_combined(self, gap=GAP_SECONDS):
         """Concatenate the selected attempt of every recorded take."""

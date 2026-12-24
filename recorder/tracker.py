@@ -35,6 +35,7 @@ class ScriptTracker:
         self._consumed = 0    # heard words of current utterance already processed
         self._prev_unmatched = ""
         self._after_digit = False
+        self.tail = ""        # rest of a script word whose first half was heard ("team" of "teamviewer")
 
     # ---- state -------------------------------------------------------
     @property
@@ -68,6 +69,10 @@ class ScriptTracker:
 
     # ---- matching ----------------------------------------------------
     def _match_word(self, w: str) -> bool:
+        if self.tail:
+            rest, self.tail = self.tail, ""
+            if len(w) >= 2 and (similarity(w, rest) >= 0.6 or rest.startswith(w) or w.startswith(rest)):
+                return True
         if self.pos >= self.n:
             return False
         # numbers: script "8006"/"81" vs spoken "eighty one"
@@ -91,6 +96,9 @@ class ScriptTracker:
         if best[1] is not None and best[0] >= 0.72:
             self.pos = best[1] + 1
             self._prev_unmatched = ""
+            word = self.words[best[1]]
+            if len(w) >= 4 and len(word) - len(w) >= 3 and word.startswith(w):
+                self.tail = word[len(w):]
             return True
         # two spoken words forming one script word ("wire guard" -> wireguard)
         if self._prev_unmatched:
